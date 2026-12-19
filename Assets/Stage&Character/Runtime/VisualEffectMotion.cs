@@ -60,7 +60,8 @@ namespace ShowArena
 
         void OnDisable()
         {
-            if (movingShape != null) movingShape.gameObject.SetActive(true);
+            movingShape.localScale = initialScale;
+            movingShape.localRotation = initialRotation;
         }
     }
 }

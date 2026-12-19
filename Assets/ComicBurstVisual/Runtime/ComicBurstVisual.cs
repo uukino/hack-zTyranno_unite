@@ -58,7 +58,7 @@ namespace ComicBurstVisuals
                         envelope = Mathf.SmoothStep(.18f,1f,Mathf.Clamp01(t*5)) * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.38f,1,t)));
                         break;
                     case Kind.Ring:
-                        envelope = Mathf.Lerp(.22f,1.8f,outwards);
+                        envelope = Mathf.Lerp(.11f,0.9f,outwards);
                         break;
                     case Kind.Ray:
                         envelope = Mathf.Sin(Mathf.PI*Mathf.Pow(t,.55f));

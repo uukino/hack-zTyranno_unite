@@ -18,6 +18,7 @@ public class BobPlayerController : MonoBehaviour
     [SerializeField] private float maxAttackRangeAuto = 10f;
     private bool isMoveCooldown = false;
     private bool isRocketLauncherCooldown = false;
+    private float hitStopRemaining;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -27,6 +28,13 @@ public class BobPlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (hitStopRemaining > 0f)
+        {
+            hitStopRemaining -= Time.unscaledDeltaTime;
+            if (hitStopRemaining <= 0f && animationController != null) animationController.SetHitStop(false);
+            return;
+        }
+
         Keyboard keyboard = Keyboard.current;
         bool isRunning = false;
         bool isAttacking = false;
@@ -71,6 +79,13 @@ public class BobPlayerController : MonoBehaviour
         }
         animationController.SetRunning(isRunning);
         animationController.SetAttacking(isAttacking);
+    }
+
+    public void ApplyHitStop(float duration)
+    {
+        if (duration <= 0f) return;
+        hitStopRemaining = Mathf.Max(hitStopRemaining, duration);
+        if (animationController != null) animationController.SetHitStop(true);
     }
 
     async private void AttackWithSword()
