@@ -18,6 +18,7 @@ public class BobEnemyController : MonoBehaviour
     private bool isDead = false;
     private readonly ReactiveProperty<int> _health = new(100);
     private Rigidbody rb;
+    private BobSkyfallSpawn skyfallSpawn;
     private float hitStopRemaining;
     private float originalAnimatorSpeed = 1f;
     private RigidbodyConstraints constraintsBeforeHitStop;
@@ -29,6 +30,7 @@ public class BobEnemyController : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        skyfallSpawn = GetComponent<BobSkyfallSpawn>();
         if (animator != null) originalAnimatorSpeed = animator.speed;
     }
 
@@ -69,7 +71,7 @@ public class BobEnemyController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (hitStopRemaining > 0f || target == null || isDead) return;
+        if (hitStopRemaining > 0f || (skyfallSpawn != null && skyfallSpawn.IsFalling) || target == null || isDead) return;
         Vector3 direction = (target.position - transform.position).normalized;
         rb.AddForce(direction * moveSpeed);
         transform.rotation = Quaternion.LookRotation(direction);
@@ -112,7 +114,7 @@ public class BobEnemyController : MonoBehaviour
             {
                 rb.AddExplosionForce(explosionForce, other.transform.position, 100f, explotionForceUp);
             }
-            await UniTask.Delay(TimeSpan.FromSeconds(3f));
+            await UniTask.Delay(TimeSpan.FromSeconds(1.5f));
             Destroy(gameObject);
         }
         else

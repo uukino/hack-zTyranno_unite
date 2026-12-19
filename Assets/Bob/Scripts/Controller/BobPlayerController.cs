@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Cysharp.Threading.Tasks;
 using System;
+using R3;
 
 public class BobPlayerController : MonoBehaviour
 {
@@ -31,6 +32,9 @@ public class BobPlayerController : MonoBehaviour
     private BobPlayerManager playerManager;
     private bool wasKinematicBeforeSpecial;
     [SerializeField] private bool isDebugMode = false;
+    public ReactiveProperty<string> currentWeapon = new ReactiveProperty<string>();
+    public Subject<float> useNormalWeapon = new Subject<float>();
+    public Subject<float> useSkillWeapon = new Subject<float>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -143,6 +147,7 @@ public class BobPlayerController : MonoBehaviour
         }
 
         if (specialAttack != null) specialAttack.ActivateSpecialAttack();
+        currentWeapon.Value = "エクスカリバー";
         float duration = Mathf.Max(0.01f, specialAttackDuration);
         specialAttackRemaining = duration;
         knockbackVelocity = Vector3.zero;
@@ -184,6 +189,8 @@ public class BobPlayerController : MonoBehaviour
     {
         FaceNearestEnemy();
         sword.Attack();
+        currentWeapon.Value = "ソード";
+        useNormalWeapon.OnNext(swordAttackCooldown);
         isMoveCooldown = true;
         await UniTask.Delay(TimeSpan.FromSeconds(swordAttackCooldown));
         isMoveCooldown = false;
@@ -195,6 +202,8 @@ public class BobPlayerController : MonoBehaviour
         FaceNearestEnemy();
         animationController.SetLauncherShot();
         rocketLauncher.Fire(transform.eulerAngles, bossIsActive);
+        currentWeapon.Value = "エナジーランチャー";
+        useSkillWeapon.OnNext(rocketLauncherCooldown);
         isMoveCooldown = true;
         isRocketLauncherCooldown = true;
         await UniTask.Delay(TimeSpan.FromSeconds(rocketLauncherMoveCooldown));

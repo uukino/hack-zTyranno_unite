@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using R3;
 
 public class BobMiniBossController : MonoBehaviour
 {
@@ -30,6 +31,10 @@ public class BobMiniBossController : MonoBehaviour
     [SerializeField, Min(0f)] private float playerSlamDamage = 35f;
     [SerializeField, Min(0f)] private float playerMissileDamage = 25f;
 
+    
+    public Subject<int> sendScore = new Subject<int>();
+    public Subject<int> sendSpecialMeter = new Subject<int>();
+
     private Transform player;
     private BobPlayerManager playerManager;
     private BobPlayerController playerController;
@@ -43,6 +48,7 @@ public class BobMiniBossController : MonoBehaviour
     private bool isActing;
     private float nextContactDamageTime;
     private Rigidbody body;
+    private BobSkyfallSpawn skyfallSpawn;
 
     public void Initialize(Transform playerTarget, GameObject missile, GameObject explosion,
         BobPlayerController controller, BobCameraController camera, Action onDefeated)
@@ -77,13 +83,13 @@ public class BobMiniBossController : MonoBehaviour
 
     private void Start()
     {
-        if (animator != null) animator.Play("Walk", 0, 0f);
+        skyfallSpawn = GetComponent<BobSkyfallSpawn>();
         StartCoroutine(CombatLoop());
     }
 
     private void Update()
     {
-        if (isDead || player == null || isActing) return;
+        if (isDead || (skyfallSpawn != null && skyfallSpawn.IsFalling) || player == null || isActing) return;
 
         Vector3 direction = player.position - transform.position;
         direction.y = 0f;
@@ -98,6 +104,8 @@ public class BobMiniBossController : MonoBehaviour
 
     private IEnumerator CombatLoop()
     {
+        while (!isDead && skyfallSpawn != null && skyfallSpawn.IsFalling) yield return null;
+        if (!isDead) BeginCombatAfterLanding();
         while (!isDead && player != null)
         {
             yield return new WaitForSeconds(UnityEngine.Random.Range(attackIntervalMin, attackIntervalMax));
@@ -112,6 +120,11 @@ public class BobMiniBossController : MonoBehaviour
             else
                 yield return StartCoroutine(Tackle());
         }
+    }
+
+    private void BeginCombatAfterLanding()
+    {
+        if (animator != null) animator.Play("Walk", 0, 0f);
     }
 
     private IEnumerator Tackle()
@@ -292,6 +305,7 @@ public class BobMiniBossController : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        sendSpecialMeter.OnNext(50);
         if (isDead || amount <= 0) return;
         health -= amount;
         if (health > 0) return;
@@ -302,6 +316,8 @@ public class BobMiniBossController : MonoBehaviour
         if (playerController != null) playerController.SetBossActive(false);
         if (cameraController != null) cameraController.SetBossTarget(null);
         defeatedCallback?.Invoke();
+        sendScore.OnNext(1500);
+        sendSpecialMeter.OnNext(50);
         Destroy(gameObject, 1f);
     }
 
