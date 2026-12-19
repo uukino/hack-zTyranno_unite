@@ -23,7 +23,11 @@ public class BobPlayerManager : MonoBehaviour
     async void Hit(int damage)
     {
         _health.Value -= damage;
-        if (_health.Value <= 0) playerDead.OnNext(Unit.Default);
+        if (_health.Value <= 0)
+        {
+            playerDead.OnNext(Unit.Default);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("BobGameoverScene");
+        }
         else
         {
             isInvincible = true;
