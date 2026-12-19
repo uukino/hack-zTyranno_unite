@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: -5139490133398185145}
   - component: {fileID: 530274634539323059}
   - component: {fileID: 2445468221229562145}
+  - component: {fileID: 4129997221442513822}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: EnemyBody
@@ -59,8 +60,8 @@ MonoBehaviour:
   moveSpeed: 2
   invincibleTime: 0.2
   score: 10
-  explosionForce: 0
-  explotionForceUp: 1000
+  explosionForce: 1000
+  explotionForceUp: 1
 --- !u!54 &530274634539323059
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -105,12 +106,33 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.5
   m_Height: 1.83
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!65 &4129997221442513822
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364701723182646089}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.91, y: 2.15, z: 0.51}
+  m_Center: {x: 0, y: -0.08, z: 0}
 --- !u!1001 &7949911091822531640
 PrefabInstance:
   m_ObjectHideFlags: 0
