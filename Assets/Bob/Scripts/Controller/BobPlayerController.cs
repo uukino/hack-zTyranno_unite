@@ -4,7 +4,10 @@ using UnityEngine.InputSystem;
 public class BobPlayerController : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private bool isSword;
     [SerializeField] private BobSword sword;
+    [SerializeField] private bool isRocketLauncher;
+    [SerializeField] private BobRocketLauncher rocketLauncher;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -39,7 +42,8 @@ public class BobPlayerController : MonoBehaviour
             }
             if (keyboard.spaceKey.wasPressedThisFrame)
             {
-                sword.Attack();
+                if (isSword) sword.Attack();
+                if (isRocketLauncher) rocketLauncher.Fire(transform.eulerAngles);
             }
         }
     }
