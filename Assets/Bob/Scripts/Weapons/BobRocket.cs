@@ -20,7 +20,7 @@ public class BobRocket : MonoBehaviour
         effect.transform.eulerAngles = new Vector3(0, 0, 0);
         yield return new WaitForSeconds(0.2f);
         collision.SetActive(false);
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(2f);
         Destroy(gameObject);
     }
 }

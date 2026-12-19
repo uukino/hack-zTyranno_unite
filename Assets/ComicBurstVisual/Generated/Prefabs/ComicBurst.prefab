@@ -3797,7 +3797,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3430039461112066834
 Transform:
   m_ObjectHideFlags: 0
@@ -8161,15 +8161,6 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0, w: 1}
     delay: 0
     life: 0.36
-    spin: 0
-  - target: {fileID: 3430039461112066834}
-    kind: 3
-    origin: {x: 0, y: 0.035, z: 0}
-    travel: {x: 0, y: 0, z: 0}
-    size: {x: 2.3, y: 1, z: 2.3}
-    rotation: {x: 0, y: 0, z: 0, w: 1}
-    delay: 0
-    life: 0.62
     spin: 0
   - target: {fileID: 3588575144959756164}
     kind: 2

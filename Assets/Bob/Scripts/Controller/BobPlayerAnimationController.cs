@@ -4,6 +4,17 @@ public class BobPlayerAnimationController : MonoBehaviour
 {
     [SerializeField] private Animator animator;
     private bool isRunning = false;
+    private float originalAnimatorSpeed = 1f;
+
+    void Awake()
+    {
+        if (animator != null) originalAnimatorSpeed = animator.speed;
+    }
+
+    public void SetHitStop(bool stopped)
+    {
+        if (animator != null) animator.speed = stopped ? 0f : originalAnimatorSpeed;
+    }
 
     public void SetRunning(bool running)
     {
