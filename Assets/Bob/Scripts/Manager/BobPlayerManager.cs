@@ -5,6 +5,10 @@ public class BobPlayerManager : MonoBehaviour
     [SerializeField] private SerializableReactiveProperty<int> _health = new SerializableReactiveProperty<int>(100);
     public ReactiveProperty<int> Health => _health;
     [SerializeField] private float invincibleTime = 1.0f;
+    [Header("Hit flash")]
+    [SerializeField, ColorUsage(false, true)] private Color hitColor = Color.red;
+    [SerializeField, Min(0f)] private float hitFlashDuration = 0.5f;
+    private HitColorFlash hitFlash;
     private bool isInvincible = false;
     private float invincibleUntilTime;
 
@@ -39,6 +43,9 @@ public class BobPlayerManager : MonoBehaviour
     void Hit(int damage)
     {
         _health.Value -= damage;
+        if (hitFlash == null)
+            hitFlash = GetComponent<HitColorFlash>() ?? gameObject.AddComponent<HitColorFlash>();
+        hitFlash.Flash(hitColor, hitFlashDuration);
         if (_health.Value <= 0)
         {
             playerDead.OnNext(Unit.Default);
