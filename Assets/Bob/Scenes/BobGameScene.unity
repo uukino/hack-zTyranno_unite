@@ -340,6 +340,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BobCameraController
   target: {fileID: 1161592993}
   offset: {x: 0, y: 6.15, z: -6.33}
+  bossThirdPersonDistance: 7.5
+  bossThirdPersonHeight: 4.8
+  bossThirdPersonSideOffset: 3
+  bossCameraFollowSharpness: 5
 --- !u!1001 &657140689
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -831,6 +835,8 @@ MonoBehaviour:
   rocketLauncherMoveCooldown: 0.5
   maxAttackRotation: 30
   maxAttackRangeAuto: 5
+  movementCamera: {fileID: 0}
+  knockbackDeceleration: 18
 --- !u!114 &1161592998
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1019,8 +1025,12 @@ MonoBehaviour:
   target: {fileID: 1161592993}
   spawnPoint: {fileID: 1211173214}
   enemyPrefab: {fileID: 364701723182646089, guid: 8b87ee1c7cf0d1547b402572c6ed4631, type: 3}
-  numberOfEnemies: 100
+  numberOfEnemies: 0
+  numberOfBosses: 1
   scoreManager: {fileID: 813795973}
+  boss1Prefab: {fileID: 3309516386457746964, guid: 88ba1b9e1e8455343a13338e673e422c, type: 3}
+  bossMissilePrefab: {fileID: 1816787142543504422, guid: f26d93817fb8a9f46b49769d09f2ba9d, type: 3}
+  bossExplosionPrefab: {fileID: 0}
 --- !u!4 &1518817227
 Transform:
   m_ObjectHideFlags: 0

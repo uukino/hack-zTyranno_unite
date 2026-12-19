@@ -20,6 +20,12 @@ public class BobPlayerManager : MonoBehaviour
         }
     }
 
+    public void TakeDamage(int damage)
+    {
+        if (isInvincible || damage <= 0) return;
+        Hit(damage);
+    }
+
     async void Hit(int damage)
     {
         _health.Value -= damage;
