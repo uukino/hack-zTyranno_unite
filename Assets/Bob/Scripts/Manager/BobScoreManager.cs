@@ -5,9 +5,18 @@ public class BobScoreManager : MonoBehaviour
 {
     readonly ReactiveProperty<int> _score = new(0);
     public ReactiveProperty<int> Score => _score;
+    readonly ReactiveProperty<int> _specialMeter = new(0);
+    public ReactiveProperty<int> SpecialMeter => _specialMeter;
+    readonly ReactiveProperty<int> _specialMeterMax = new(800);
+    public ReactiveProperty<int> SpecialMeterMax => _specialMeterMax;
 
     public void AddScore(int value)
     {
         _score.Value += value;
+    }
+
+    public void AddSpecialMeter(int value)
+    {
+        _specialMeter.Value += value;
     }
 }

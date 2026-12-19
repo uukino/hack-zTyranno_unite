@@ -25,6 +25,7 @@ public class BobEnemyController : MonoBehaviour
     private bool pendingDeathKnockback;
     private Vector3 pendingDeathKnockbackOrigin;
     public Subject<int> sendScore = new Subject<int>();
+    public Subject<int> sendSpecialMeter = new Subject<int>();
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -82,10 +83,12 @@ public class BobEnemyController : MonoBehaviour
             BobSword sword = other.GetComponentInParent<BobSword>();
             if (sword != null) sword.RegisterHit(this);
             Hit(50, target.GetComponent<Collider>());
+            sendSpecialMeter.OnNext(7);
         }
         if (other.CompareTag("Explosion"))
         {
             Hit(100, other);
+            sendSpecialMeter.OnNext(10);
         }
     }
 
@@ -98,6 +101,7 @@ public class BobEnemyController : MonoBehaviour
             animator.SetBool("IsDeath", true);
             gameObject.tag = "Untagged";
             sendScore.OnNext(score);
+            sendSpecialMeter.OnNext(5);
             rb.constraints = RigidbodyConstraints.None;
             if (hitStopRemaining > 0f)
             {
