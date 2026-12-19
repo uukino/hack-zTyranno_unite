@@ -101,6 +101,7 @@ public class BobPlayerController : MonoBehaviour
     {
         if (isRocketLauncherCooldown) return;
         FaceNearestEnemy();
+        animationController.SetLauncherShot();
         rocketLauncher.Fire(transform.eulerAngles);
         isMoveCooldown = true;
         isRocketLauncherCooldown = true;
