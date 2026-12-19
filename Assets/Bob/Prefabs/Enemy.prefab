@@ -65,6 +65,8 @@ MonoBehaviour:
   animator: {fileID: 8936173820892433193}
   hitStopShakeAmplitude: 0.075
   hitStopShakeFrequency: 20
+  hitColor: {r: 1, g: 0, b: 0, a: 0}
+  material: {fileID: 0}
 --- !u!54 &530274634539323059
 Rigidbody:
   m_ObjectHideFlags: 0
