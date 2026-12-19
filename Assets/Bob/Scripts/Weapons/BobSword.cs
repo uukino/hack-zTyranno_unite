@@ -3,45 +3,23 @@ using UnityEngine;
 
 public class BobSword : MonoBehaviour
 {
-    [SerializeField] private GameObject sword;
     [SerializeField] private GameObject collision;
-    [SerializeField] private float swingSpeed;
-    [SerializeField] private bool isSwordRight = false;
-    private float swordAngle;
+    [SerializeField] private float attackRate = 0.1f;
     private Coroutine coroutine;
-    public void Start()
-    {
-        swordAngle = sword.transform.localEulerAngles.y;
-        if (swordAngle > 180f) swordAngle -= 360f;
-    }
     public void Attack()
     {
         if (coroutine != null)
         {
             StopCoroutine(coroutine);
         }
-        isSwordRight = !isSwordRight;
         coroutine = StartCoroutine(AttackCoroutine());
     }
 
     private IEnumerator AttackCoroutine()
     {
+        yield return new WaitForSeconds(attackRate);
         collision.SetActive(true);
-        while(true)
-        {
-            sword.transform.localEulerAngles = new Vector3(sword.transform.localEulerAngles.x, sword.transform.localEulerAngles.y + swingSpeed * (isSwordRight?1f:-1f), sword.transform.localEulerAngles.z);
-            float angleY = sword.transform.localEulerAngles.y;
-            if (angleY > 180f) angleY -= 360f;
-            if (isSwordRight)
-            {
-                if (angleY > -swordAngle) break;
-            }
-            else
-            {
-                if (angleY < swordAngle) break;
-            }
-            yield return null;
-        }
+        yield return new WaitForSeconds(0.1f);
         collision.SetActive(false);
     }
 }

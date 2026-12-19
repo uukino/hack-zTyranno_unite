@@ -54,6 +54,31 @@ namespace Uukino.UI
             "やばすぎるww", "無双きたー！", "かっけぇ！！", "もう無理だろこれ…", "最高の見世物だ！", "うおおおお！！", "まだいける！", "囲まれてるぞ！",
         };
 
+        [Header("盛り上がり（コンボ・ピンチでコメントと観客が増える）")]
+        [Tooltip("このコンボ数で盛り上がりが最大になる")]
+        public int comboForMaxHeat = 15;
+        [Tooltip("体力の割合がこれ以下でピンチ扱い")]
+        [Range(0f, 1f)] public float lowHpThreshold = 0.3f;
+        [Tooltip("盛り上がり最大時のコメント間隔（秒）")]
+        public float minCommentInterval = 0.2f;
+        [Tooltip("観客の増加量（人/秒）: 平常時")]
+        public float baseViewerGain = 150f;
+        [Tooltip("観客の増加量（人/秒）: 盛り上がり最大時")]
+        public float maxViewerGain = 40000f;
+        [Tooltip("盛り上がりが上がる速さ / 下がる速さ（1秒あたり）")]
+        public float heatRiseSpeed = 2f, heatFallSpeed = 0.25f;
+        public string[] comboCommentLines =
+        {
+            "コンボやばすぎ！！", "止まらねえww", "まだ繋がるのかよ！", "神プレイきた！", "コンボ伸びてる！", "88888888",
+        };
+        public string[] pinchCommentLines =
+        {
+            "HPやばいって！", "逃げて！！", "ここからが本番だろ", "耐えろ耐えろ！", "負けるな！！", "ハラハラする…",
+        };
+
+        /// <summary>現在の盛り上がり度（0〜1）。</summary>
+        public float Excitement { get; private set; }
+
         public float TimeLeft { get; private set; }
         public int Score { get; private set; }
         public int KO { get; private set; }
@@ -105,16 +130,61 @@ namespace Uukino.UI
                 skillCooldownFill.fillAmount = 1f - skillCooldown / skillCooldownMax;
             }
 
+            UpdateExcitement();
+
+            // 観客数: 盛り上がるほど速く増える
+            viewerGainCarry += Mathf.Lerp(baseViewerGain, maxViewerGain, Excitement * Excitement) * Time.deltaTime;
+            if (viewerGainCarry >= 1f)
+            {
+                int add = (int)viewerGainCarry;
+                viewerGainCarry -= add;
+                SetViewers(Viewers + add);
+            }
+
+            // コメント: 盛り上がるほど間隔が短くなる
             if (autoComments && autoCommentLines.Length > 0)
             {
-                autoCommentTimer -= Time.deltaTime;
+                float interval = Mathf.Lerp(autoCommentInterval, minCommentInterval, Excitement);
+                // 盛り上がった瞬間、平常時の長い待ち時間を引きずらないよう切り詰める
+                autoCommentTimer = Mathf.Min(autoCommentTimer, interval * 1.4f) - Time.deltaTime;
                 if (autoCommentTimer <= 0f)
                 {
-                    autoCommentTimer = autoCommentInterval * Random.Range(0.5f, 1.5f);
-                    AddComment(autoCommentLines[Random.Range(0, autoCommentLines.Length)]);
-                    SetViewers(Viewers + Random.Range(10, 500));
+                    autoCommentTimer = interval * Random.Range(0.6f, 1.4f);
+                    AddComment(PickCommentLine());
                 }
             }
+        }
+
+        float viewerGainCarry;
+
+        bool IsPinch => maxHP > 0 && hp > 0 && (float)hp / maxHP <= lowHpThreshold;
+
+        void UpdateExcitement()
+        {
+            float comboHeat = comboForMaxHeat > 0 ? Mathf.Clamp01((float)Combo / comboForMaxHeat) : 0f;
+            float hpHeat = 0f;
+            if (IsPinch)
+            {
+                // ピンチに入った時点で 0.5、体力0に近づくほど 1 へ
+                float r = (float)hp / maxHP;
+                hpHeat = Mathf.Lerp(1f, 0.5f, lowHpThreshold > 0f ? r / lowHpThreshold : 0f);
+            }
+            float target = Mathf.Max(comboHeat, hpHeat);
+            float speed = target > Excitement ? heatRiseSpeed : heatFallSpeed;
+            Excitement = Mathf.MoveTowards(Excitement, target, speed * Time.deltaTime);
+        }
+
+        string PickCommentLine()
+        {
+            // 盛り上がっている状況に合ったコメントを優先して選ぶ
+            if (Random.value < Excitement)
+            {
+                bool pinch = IsPinch && pinchCommentLines.Length > 0;
+                bool combo = Combo >= 2 && comboCommentLines.Length > 0;
+                if (pinch && (!combo || Random.value < 0.5f)) return pinchCommentLines[Random.Range(0, pinchCommentLines.Length)];
+                if (combo) return comboCommentLines[Random.Range(0, comboCommentLines.Length)];
+            }
+            return autoCommentLines[Random.Range(0, autoCommentLines.Length)];
         }
 
         // ---------- 公開API ----------
