@@ -1,0 +1,72 @@
+# Show Arena palette
+newmtl midnight
+Kd 0.14510 0.14510 0.23529
+Ka 0.1 0.1 0.1
+
+newmtl red
+Kd 0.85490 0.21961 0.30588
+Ka 0.1 0.1 0.1
+
+newmtl ivory
+Kd 1.00000 0.94118 0.84706
+Ka 0.1 0.1 0.1
+
+newmtl skin
+Kd 0.95686 0.68627 0.50196
+Ka 0.1 0.1 0.1
+
+newmtl hair
+Kd 0.28627 0.18824 0.26667
+Ka 0.1 0.1 0.1
+
+newmtl steel
+Kd 0.39608 0.45098 0.54510
+Ka 0.1 0.1 0.1
+
+newmtl guard
+Kd 0.22353 0.20784 0.28627
+Ka 0.1 0.1 0.1
+
+newmtl visor
+Kd 0.16078 0.23137 0.37647
+Ka 0.1 0.1 0.1
+
+newmtl cyan
+Kd 0.39608 0.86667 1.00000
+Ka 0.1 0.1 0.1
+
+newmtl gold
+Kd 0.94118 0.70588 0.37255
+Ka 0.1 0.1 0.1
+
+newmtl slate
+Kd 0.39608 0.34118 0.42745
+Ka 0.1 0.1 0.1
+
+newmtl warm
+Kd 0.45490 0.39608 0.47059
+Ka 0.1 0.1 0.1
+
+newmtl light
+Kd 0.50980 0.45490 0.52157
+Ka 0.1 0.1 0.1
+
+newmtl wall
+Kd 0.22353 0.19608 0.28627
+Ka 0.1 0.1 0.1
+
+newmtl purple
+Kd 0.38824 0.30588 0.50196
+Ka 0.1 0.1 0.1
+
+newmtl trim
+Kd 0.64314 0.48235 0.50588
+Ka 0.1 0.1 0.1
+
+newmtl spark
+Kd 1.00000 0.67843 0.20784
+Ka 0.1 0.1 0.1
+
+newmtl dust
+Kd 0.78824 0.61569 0.51373
+Ka 0.1 0.1 0.1
