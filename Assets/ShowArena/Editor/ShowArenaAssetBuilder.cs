@@ -431,6 +431,7 @@ namespace ShowArena.Editor
                 EditorSceneManager.ClosePreviewScene(workScene);
                 workScene=default;
             }
+            ShowArenaRunAnimationBuilder.Build();
         }
     }
 }
