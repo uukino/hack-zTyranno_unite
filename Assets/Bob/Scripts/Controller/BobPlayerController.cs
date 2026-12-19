@@ -45,6 +45,8 @@ public class BobPlayerController : MonoBehaviour
                 if (isSword) sword.Attack();
                 if (isRocketLauncher) rocketLauncher.Fire(transform.eulerAngles);
             }
+            if (Mouse.current.leftButton.wasPressedThisFrame) sword.Attack();
+            if (Mouse.current.rightButton.wasPressedThisFrame) rocketLauncher.Fire(transform.eulerAngles);
         }
     }
 }
