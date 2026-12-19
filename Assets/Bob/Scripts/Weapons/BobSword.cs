@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BobSword : MonoBehaviour
@@ -10,6 +11,7 @@ public class BobSword : MonoBehaviour
     [SerializeField] private BobPlayerController player;
     private Coroutine coroutine;
     private bool hitStopAppliedThisSwing;
+    private readonly HashSet<BobMiniBossController> bossesHitThisSwing = new HashSet<BobMiniBossController>();
 
     public void Attack()
     {
@@ -18,7 +20,13 @@ public class BobSword : MonoBehaviour
             StopCoroutine(coroutine);
         }
         hitStopAppliedThisSwing = false;
+        bossesHitThisSwing.Clear();
         coroutine = StartCoroutine(AttackCoroutine());
+    }
+
+    public bool TryRegisterBossHit(BobMiniBossController boss)
+    {
+        return boss != null && bossesHitThisSwing.Add(boss);
     }
 
     public void RegisterHit(BobEnemyController enemy)

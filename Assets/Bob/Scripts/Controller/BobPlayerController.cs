@@ -16,13 +16,17 @@ public class BobPlayerController : MonoBehaviour
     [SerializeField] private float rocketLauncherMoveCooldown = 0.5f;
     [SerializeField, Min(0f)] private float maxAttackRotation = 45f;
     [SerializeField] private float maxAttackRangeAuto = 10f;
+    [SerializeField] private Transform movementCamera;
+    [SerializeField, Min(0f)] private float knockbackDeceleration = 18f;
     private bool isMoveCooldown = false;
     private bool isRocketLauncherCooldown = false;
+    private bool bossIsActive;
     private float hitStopRemaining;
+    private Vector3 knockbackVelocity;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        if (movementCamera == null && Camera.main != null) movementCamera = Camera.main.transform;
     }
 
     // Update is called once per frame
@@ -35,33 +39,36 @@ public class BobPlayerController : MonoBehaviour
             return;
         }
 
+        float deltaTime = Time.deltaTime;
+        if (knockbackVelocity.sqrMagnitude > 0.001f)
+        {
+            transform.position += knockbackVelocity * deltaTime;
+            knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, knockbackDeceleration * deltaTime);
+        }
+
         Keyboard keyboard = Keyboard.current;
         bool isRunning = false;
         bool isAttacking = false;
         if (keyboard != null && !isMoveCooldown)
         {
-            if (keyboard.wKey.isPressed)
+            Vector2 moveInput = Vector2.zero;
+            if (keyboard.wKey.isPressed) moveInput.y += 1f;
+            if (keyboard.sKey.isPressed) moveInput.y -= 1f;
+            if (keyboard.dKey.isPressed) moveInput.x += 1f;
+            if (keyboard.aKey.isPressed) moveInput.x -= 1f;
+
+            if (moveInput.sqrMagnitude > 0f)
             {
-                transform.position += Vector3.forward * moveSpeed * Time.deltaTime;
-                transform.rotation = Quaternion.LookRotation(Vector3.forward);
-                isRunning = true;
-            }
-            if (keyboard.sKey.isPressed)
-            {
-                transform.position += Vector3.back * moveSpeed * Time.deltaTime;
-                transform.rotation = Quaternion.LookRotation(Vector3.back);
-                isRunning = true;
-            }
-            if (keyboard.aKey.isPressed)
-            {
-                transform.position += Vector3.left * moveSpeed * Time.deltaTime;
-                transform.rotation = Quaternion.LookRotation(Vector3.left);
-                isRunning = true;
-            }
-            if (keyboard.dKey.isPressed)
-            {
-                transform.position += Vector3.right * moveSpeed * Time.deltaTime;
-                transform.rotation = Quaternion.LookRotation(Vector3.right);
+                Vector3 cameraForward = movementCamera != null ? movementCamera.forward : Vector3.forward;
+                cameraForward.y = 0f;
+                if (cameraForward.sqrMagnitude < 0.001f) cameraForward = Vector3.forward;
+                cameraForward.Normalize();
+                Vector3 cameraRight = Vector3.Cross(Vector3.up, cameraForward);
+                Vector3 moveDirection = cameraForward * moveInput.y + cameraRight * moveInput.x;
+                moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
+
+                transform.position += moveDirection * moveSpeed * Time.deltaTime;
+                transform.rotation = Quaternion.LookRotation(moveDirection);
                 isRunning = true;
             }
             if (keyboard.spaceKey.wasPressedThisFrame)
@@ -88,6 +95,13 @@ public class BobPlayerController : MonoBehaviour
         if (animationController != null) animationController.SetHitStop(true);
     }
 
+    public void ApplyKnockback(Vector3 direction, float strength)
+    {
+        direction.y = 0f;
+        if (strength <= 0f || direction.sqrMagnitude <= 0.001f) return;
+        knockbackVelocity += direction.normalized * strength;
+    }
+
     async private void AttackWithSword()
     {
         FaceNearestEnemy();
@@ -102,7 +116,7 @@ public class BobPlayerController : MonoBehaviour
         if (isRocketLauncherCooldown) return;
         FaceNearestEnemy();
         animationController.SetLauncherShot();
-        rocketLauncher.Fire(transform.eulerAngles);
+        rocketLauncher.Fire(transform.eulerAngles, bossIsActive);
         isMoveCooldown = true;
         isRocketLauncherCooldown = true;
         await UniTask.Delay(TimeSpan.FromSeconds(rocketLauncherMoveCooldown));
@@ -110,6 +124,11 @@ public class BobPlayerController : MonoBehaviour
         await UniTask.Delay(TimeSpan.FromSeconds(rocketLauncherCooldown - rocketLauncherMoveCooldown));
         isRocketLauncherCooldown = false;
         
+    }
+
+    public void SetBossActive(bool active)
+    {
+        bossIsActive = active;
     }
 
     private void FaceNearestEnemy()
