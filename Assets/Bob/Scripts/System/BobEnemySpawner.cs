@@ -1,6 +1,8 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using R3;
+using System.Threading;
+using System;
 
 public class BobEnemySpawner : MonoBehaviour
 {
@@ -20,83 +22,106 @@ public class BobEnemySpawner : MonoBehaviour
     private BobMiniBossController activeBoss;
     [SerializeField] private Transform parentTransform;
     [SerializeField] private int waveSkip = 0;
+    private CancellationTokenSource lifecycleCancellation;
 
+    private void OnEnable()
+    {
+        lifecycleCancellation = new CancellationTokenSource();
+    }
+
+    private void OnDisable()
+    {
+        lifecycleCancellation?.Cancel();
+        lifecycleCancellation?.Dispose();
+        lifecycleCancellation = null;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     async void Start()
     {
-        if (waveSkip < 1)
+        CancellationToken cancellationToken = lifecycleCancellation?.Token ?? this.GetCancellationTokenOnDestroy();
+
+        try
         {
-            SpawnEnemy(1, -10f, 0.5f, 0f);
-            SpawnEnemy(1, -5f, 0.5f, 0f);
-            SpawnEnemy(1, 0f, 0.5f, 0f);
-            SpawnEnemy(1, 5f, 0.5f, 0f);
-            SpawnEnemy(1, 10f, 0.5f, 0f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount == 0);
-        if (waveSkip < 2)
-        {
-            SpawnEnemy(5, -20f, 0.5f, 0.1f);
-            SpawnEnemy(5, 20f, 0.5f, 0.1f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount == 0);
-        if (waveSkip < 3)
-        {
-            SpawnEnemy(6, -90f, 0.6f, 0.15f);
-            SpawnEnemy(6, 90f, 0.6f, 0.15f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount == 0);
-        if (waveSkip < 4)
-        {
-            SpawnEnemy(4, 0f, 0.7f, 0.1f);
-            SpawnEnemy(4, 90f, 0.7f, 0.1f);
-            SpawnEnemy(4, 180f, 0.7f, 0.1f);
-            SpawnEnemy(4, 270f, 0.7f, 0.1f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount == 0);
-        if (waveSkip < 5)
-        {
-            SummonBoss(1, 0f, 0.5f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount == 0);
-        if (waveSkip < 6)
-        {
-            SpawnEnemy(8, 0f, 0.6f, 0.15f);
-            await UniTask.WaitForSeconds(1.5f);
-            SpawnEnemy(5, -30f, 0.5f, 0.1f);
-            await UniTask.WaitForSeconds(1.5f);
-            SpawnEnemy(5, 30f, 0.5f, 0.1f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount <= 5);
-        if (waveSkip < 7)
-        {
-            SpawnEnemy(15, 0f, 0.6f, 0.1f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount <= 5);
-        if (waveSkip < 8)
-        {
-            SpawnEnemy(15, 90f, 0.6f, 0.1f);
-        }
-        await UniTask.WaitUntil(() => parentTransform.childCount <= 0);
-        if (waveSkip < 9)
-        {
-            for(int i=0; i<360; i += 20)
+            if (waveSkip < 1)
             {
-                SpawnEnemy(1, i, 0.7f);
+                SpawnEnemy(1, -10f, 0.5f, 0f);
+                SpawnEnemy(1, -5f, 0.5f, 0f);
+                SpawnEnemy(1, 0f, 0.5f, 0f);
+                SpawnEnemy(1, 5f, 0.5f, 0f);
+                SpawnEnemy(1, 10f, 0.5f, 0f);
             }
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+            if (waveSkip < 2)
+            {
+                SpawnEnemy(5, -20f, 0.5f, 0.1f);
+                SpawnEnemy(5, 20f, 0.5f, 0.1f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+            if (waveSkip < 3)
+            {
+                SpawnEnemy(6, -90f, 0.6f, 0.15f);
+                SpawnEnemy(6, 90f, 0.6f, 0.15f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+            if (waveSkip < 4)
+            {
+                SpawnEnemy(4, 0f, 0.7f, 0.1f);
+                SpawnEnemy(4, 90f, 0.7f, 0.1f);
+                SpawnEnemy(4, 180f, 0.7f, 0.1f);
+                SpawnEnemy(4, 270f, 0.7f, 0.1f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+            if (waveSkip < 5)
+            {
+                SummonBoss(1, 0f, 0.5f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+            if (waveSkip < 6)
+            {
+                SpawnEnemy(8, 0f, 0.6f, 0.15f);
+                await UniTask.WaitForSeconds(1.5f, cancellationToken: cancellationToken);
+                SpawnEnemy(5, -30f, 0.5f, 0.1f);
+                await UniTask.WaitForSeconds(1.5f, cancellationToken: cancellationToken);
+                SpawnEnemy(5, 30f, 0.5f, 0.1f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 5, cancellationToken: cancellationToken);
+            if (waveSkip < 7)
+            {
+                SpawnEnemy(15, 0f, 0.6f, 0.1f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 5, cancellationToken: cancellationToken);
+            if (waveSkip < 8)
+            {
+                SpawnEnemy(15, 90f, 0.6f, 0.1f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 0, cancellationToken: cancellationToken);
+            if (waveSkip < 9)
+            {
+                for(int i=0; i<360; i += 20)
+                {
+                    SpawnEnemy(1, i, 0.7f);
+                }
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 0, cancellationToken: cancellationToken);
+            if (waveSkip < 10)
+            {
+                SummonBoss(1, 0f, 0.5f);
+                await UniTask.WaitForSeconds(10f, cancellationToken: cancellationToken);
+                SpawnEnemy(5, 0f, 0f, 0.6f);
+            }
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 0, cancellationToken: cancellationToken);
         }
-        await UniTask.WaitUntil(() => parentTransform.childCount <= 0);
-        if (waveSkip < 10)
+        catch (OperationCanceledException)
         {
-            SummonBoss(1, 0f, 0.5f);
-            await UniTask.WaitForSeconds(10f);
-            SpawnEnemy(5, 0f, 0f, 0.6f);
+            // Play mode stop or component disable cancels all pending wave waits.
         }
-        await UniTask.WaitUntil(() => parentTransform.childCount <= 0);
     }
 
     public void SpawnEnemy(int count = 5, float angle = 0f, float distance = 1f, float spread = 0f)
     {
+        if (!isActiveAndEnabled || lifecycleCancellation == null || lifecycleCancellation.IsCancellationRequested) return;
+
         for (int i = 0; i < count; i++)
         {
             Vector3 spawnPosition = GetSpawnPosition(angle, distance, spread, spawnPoint != null ? spawnPoint.position.y : 0f);
@@ -118,6 +143,7 @@ public class BobEnemySpawner : MonoBehaviour
 
     public void SummonBoss(int count = 1, float angle = 0f, float distance = 1f, float spread = 0f)
     {
+        if (!isActiveAndEnabled || lifecycleCancellation == null || lifecycleCancellation.IsCancellationRequested) return;
         if (boss1Prefab == null || target == null) return;
         if (activeBoss != null) return;
 
@@ -166,7 +192,7 @@ public class BobEnemySpawner : MonoBehaviour
         // Spread is a 0..1 fraction of arenaRadius, applied as a random scatter.
         float scatterRadius = arenaRadius * Mathf.Clamp01(spread);
         if (scatterRadius > 0f)
-            position += Random.insideUnitCircle * scatterRadius;
+            position += UnityEngine.Random.insideUnitCircle * scatterRadius;
 
         if (position.sqrMagnitude > arenaRadius * arenaRadius)
             position = position.normalized * arenaRadius;
