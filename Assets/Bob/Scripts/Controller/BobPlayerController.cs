@@ -6,6 +6,7 @@ using System;
 public class BobPlayerController : MonoBehaviour
 {
     [SerializeField] private BobPlayerAnimationController animationController;
+    [SerializeField] private BobScoreManager scoreManager;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private bool isSword;
     [SerializeField] private BobSword sword;
@@ -16,6 +17,8 @@ public class BobPlayerController : MonoBehaviour
     [SerializeField] private float rocketLauncherMoveCooldown = 0.5f;
     [SerializeField, Min(0f)] private float maxAttackRotation = 45f;
     [SerializeField] private float maxAttackRangeAuto = 10f;
+    [SerializeField] private BobSpecialAttack specialAttack;
+    [SerializeField, Min(0f)] private float specialAttackDuration = 2f;
     [SerializeField] private Transform movementCamera;
     [SerializeField, Min(0f)] private float knockbackDeceleration = 18f;
     private bool isMoveCooldown = false;
@@ -23,10 +26,17 @@ public class BobPlayerController : MonoBehaviour
     private bool bossIsActive;
     private float hitStopRemaining;
     private Vector3 knockbackVelocity;
+    private float specialAttackRemaining;
+    private Rigidbody playerRigidbody;
+    private BobPlayerManager playerManager;
+    private bool wasKinematicBeforeSpecial;
+    [SerializeField] private bool isDebugMode = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (movementCamera == null && Camera.main != null) movementCamera = Camera.main.transform;
+        playerRigidbody = GetComponent<Rigidbody>();
+        playerManager = GetComponent<BobPlayerManager>();
     }
 
     // Update is called once per frame
@@ -40,6 +50,21 @@ public class BobPlayerController : MonoBehaviour
         }
 
         float deltaTime = Time.deltaTime;
+        if (specialAttackRemaining > 0f)
+        {
+            specialAttackRemaining -= deltaTime;
+            knockbackVelocity = Vector3.zero;
+            if (specialAttackRemaining <= 0f)
+            {
+                EndSpecialAttack();
+            }
+            else
+            {
+                if (animationController != null) animationController.SetRunning(false);
+                return;
+            }
+        }
+
         if (knockbackVelocity.sqrMagnitude > 0.001f)
         {
             transform.position += knockbackVelocity * deltaTime;
@@ -49,7 +74,7 @@ public class BobPlayerController : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         bool isRunning = false;
         bool isAttacking = false;
-        if (keyboard != null && !isMoveCooldown)
+        if (keyboard != null && !isMoveCooldown && specialAttackRemaining <= 0f)
         {
             Vector2 moveInput = Vector2.zero;
             if (keyboard.wKey.isPressed) moveInput.y += 1f;
@@ -73,18 +98,22 @@ public class BobPlayerController : MonoBehaviour
             }
             if (keyboard.spaceKey.wasPressedThisFrame)
             {
-                if (isSword) {AttackWithSword(); isAttacking = true;}
-                if (isRocketLauncher) FireRocket();
+                TrySpecialAttack(false);
             }
         }
 
+        if (keyboard != null && keyboard.zKey.wasPressedThisFrame && isDebugMode)
+        {
+            TrySpecialAttack(true);
+        }
+
         Mouse mouse = Mouse.current;
-        if (mouse != null && !isMoveCooldown)
+        if (mouse != null && !isMoveCooldown && specialAttackRemaining <= 0f)
         {
             if (mouse.leftButton.wasPressedThisFrame) {AttackWithSword(); isAttacking = true;}
             if (mouse.rightButton.wasPressedThisFrame) FireRocket();
         }
-        animationController.SetRunning(isRunning);
+        animationController.SetRunning(isRunning && specialAttackRemaining <= 0f);
         animationController.SetAttacking(isAttacking);
     }
 
@@ -97,9 +126,58 @@ public class BobPlayerController : MonoBehaviour
 
     public void ApplyKnockback(Vector3 direction, float strength)
     {
+        if (specialAttackRemaining > 0f) return;
         direction.y = 0f;
         if (strength <= 0f || direction.sqrMagnitude <= 0.001f) return;
         knockbackVelocity += direction.normalized * strength;
+    }
+
+    private void TrySpecialAttack(bool ignoreMeterRequirement)
+    {
+        if (specialAttackRemaining > 0f) return;
+
+        if (!ignoreMeterRequirement)
+        {
+            if (scoreManager == null || scoreManager.SpecialMeter.Value < scoreManager.SpecialMeterMax.Value) return;
+            scoreManager.SpecialMeter.Value = 0;
+        }
+
+        if (specialAttack != null) specialAttack.ActivateSpecialAttack();
+        float duration = Mathf.Max(0.01f, specialAttackDuration);
+        specialAttackRemaining = duration;
+        knockbackVelocity = Vector3.zero;
+        if (playerRigidbody != null)
+        {
+            wasKinematicBeforeSpecial = playerRigidbody.isKinematic;
+            if (!wasKinematicBeforeSpecial)
+            {
+                playerRigidbody.linearVelocity = Vector3.zero;
+                playerRigidbody.angularVelocity = Vector3.zero;
+            }
+            playerRigidbody.isKinematic = true;
+        }
+        if (playerManager != null) playerManager.GrantInvincibility(duration);
+        if (animationController != null) animationController.SetRunning(false);
+        if (animationController != null) animationController.SetSpecialAttack();
+    }
+
+    private void EndSpecialAttack()
+    {
+        specialAttackRemaining = 0f;
+        if (playerRigidbody != null)
+        {
+            playerRigidbody.isKinematic = wasKinematicBeforeSpecial;
+            if (!wasKinematicBeforeSpecial)
+            {
+                playerRigidbody.linearVelocity = Vector3.zero;
+                playerRigidbody.angularVelocity = Vector3.zero;
+            }
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (specialAttackRemaining > 0f) EndSpecialAttack();
     }
 
     async private void AttackWithSword()

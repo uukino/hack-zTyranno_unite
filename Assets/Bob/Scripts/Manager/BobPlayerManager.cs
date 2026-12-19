@@ -1,15 +1,18 @@
 using UnityEngine;
 using R3;
-using Cysharp.Threading.Tasks;
-using System;
 public class BobPlayerManager : MonoBehaviour
 {
     [SerializeField] private SerializableReactiveProperty<int> _health = new SerializableReactiveProperty<int>(100);
     public ReactiveProperty<int> Health => _health;
     [SerializeField] private float invincibleTime = 1.0f;
     private bool isInvincible = false;
+    private float invincibleUntilTime;
 
     public Subject<Unit> playerDead = new Subject<Unit>();
+    private void Update()
+    {
+        if (isInvincible && Time.time >= invincibleUntilTime) isInvincible = false;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void OnCollisionStay(Collision collision)
     {
@@ -26,7 +29,14 @@ public class BobPlayerManager : MonoBehaviour
         Hit(damage);
     }
 
-    async void Hit(int damage)
+    public void GrantInvincibility(float duration)
+    {
+        if (duration <= 0f) return;
+        invincibleUntilTime = Mathf.Max(invincibleUntilTime, Time.time + duration);
+        isInvincible = true;
+    }
+
+    void Hit(int damage)
     {
         _health.Value -= damage;
         if (_health.Value <= 0)
@@ -36,9 +46,7 @@ public class BobPlayerManager : MonoBehaviour
         }
         else
         {
-            isInvincible = true;
-            await UniTask.Delay(TimeSpan.FromSeconds(invincibleTime));
-            isInvincible = false;
+            GrantInvincibility(invincibleTime);
         }
     }
 }

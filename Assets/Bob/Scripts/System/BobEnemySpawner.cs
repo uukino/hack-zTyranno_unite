@@ -30,6 +30,7 @@ public class BobEnemySpawner : MonoBehaviour
             BobEnemyController enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity).GetComponent<BobEnemyController>();
             enemy.target = target;
             enemy.sendScore.Subscribe(score => scoreManager.AddScore(score)).AddTo(this);
+            enemy.sendSpecialMeter.Subscribe(specialMeter => scoreManager.AddSpecialMeter(specialMeter)).AddTo(this);
         }
     }
 
