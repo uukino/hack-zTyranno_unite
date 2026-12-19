@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using R3;
 
 namespace Uukino.UI
 {
@@ -11,6 +12,10 @@ namespace Uukino.UI
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class HudController : MonoBehaviour
     {
+        [Header("イベント購読用の変数")]
+        [SerializeField] private BobPlayerManager playerManager;
+        [SerializeField] private BobScoreManager scoreManager;
+        [SerializeField] private BobPlayerController playerController;
         [Header("体力")]
         public Image hpFill;
         public Text hpText;
@@ -124,6 +129,13 @@ namespace Uukino.UI
 
         void Start()
         {
+            playerManager.Health.Subscribe(h => SetHP(h)).AddTo(this);
+            scoreManager.ReceiveScore.Subscribe(s => AddScore(s)).AddTo(this);
+            scoreManager.ReceiveScore.Subscribe(_ => AddKO(0)).AddTo(this);
+            playerController.currentWeapon.Subscribe(weapon => SetWeapon(weapon)).AddTo(this);
+            playerController.useNormalWeapon.Subscribe(cooldown => StartAttackCooldown(cooldown)).AddTo(this);
+            playerController.useSkillWeapon.Subscribe(cooldown => StartSkillCooldown(cooldown)).AddTo(this);
+
             TimeLeft = timeLimit;
             if (commentTemplate) commentTemplate.SetActive(false);
             if (commentList)
