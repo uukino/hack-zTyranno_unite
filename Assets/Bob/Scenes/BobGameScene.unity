@@ -361,7 +361,7 @@ Transform:
   m_GameObject: {fileID: 566577810}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3496351, y: -0, z: -0, w: 0.93688595}
-  m_LocalPosition: {x: 0, y: 6.15, z: -6.33}
+  m_LocalPosition: {x: 0, y: 7.31, z: -6.33}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -425,6 +425,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BobCameraController
   target: {fileID: 1161592993}
   offset: {x: 0, y: 6.15, z: -6.33}
+--- !u!1001 &717305546
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1939321135713137623, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_Name
+      value: VFX_DustCloud
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3003854971493632369, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 486a8eff0ec8a644aaeda434b7694b58, type: 3}
 --- !u!1 &736639045
 GameObject:
   m_ObjectHideFlags: 0
@@ -906,7 +963,7 @@ Transform:
   m_GameObject: {fileID: 1211173213}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 15}
+  m_LocalPosition: {x: 0, y: 1, z: 13.18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1287,3 +1344,4 @@ SceneRoots:
   - {fileID: 1211173214}
   - {fileID: 460183303}
   - {fileID: 813795974}
+  - {fileID: 717305546}
