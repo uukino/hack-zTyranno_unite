@@ -1297,6 +1297,7 @@ GameObject:
   m_Component:
   - component: {fileID: 727321208041804917}
   - component: {fileID: 3927914752506200339}
+  - component: {fileID: 114000000000000001}
   m_Layer: 0
   m_Name: Model_ArenaGuard
   m_TagString: Untagged
@@ -3141,3 +3142,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &114000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3713722258362248869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e132bfa20245c5b50346e898abf7b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hitVisual: {fileID: 11400000, guid: 1fcf604a534442bc8537bb728d83a2a9, type: 3}
