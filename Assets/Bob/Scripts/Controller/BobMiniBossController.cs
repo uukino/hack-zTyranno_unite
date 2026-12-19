@@ -294,6 +294,7 @@ public class BobMiniBossController : MonoBehaviour
     {
         if (isDead || amount <= 0) return;
         health -= amount;
+        EnemyHitSparks.SpawnAt(transform, 2.2f);
         if (health > 0) return;
 
         isDead = true;

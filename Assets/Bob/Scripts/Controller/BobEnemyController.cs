@@ -95,6 +95,7 @@ public class BobEnemyController : MonoBehaviour
     async void Hit(int damage, Collider other)
     {
         _health.Value -= damage;
+        EnemyHitSparks.SpawnAt(transform);
         if (_health.Value <= 0)
         {
             isDead = true;
