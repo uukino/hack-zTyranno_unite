@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   glowMaterial: {fileID: 2100000, guid: dba9e36e51fafdc47b093c950e2213c1, type: 2}
-  duration: 0.48
-  effectSize: 0.8
+  duration: 0.72
+  effectSize: 1.25
