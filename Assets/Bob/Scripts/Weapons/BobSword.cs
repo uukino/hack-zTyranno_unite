@@ -31,7 +31,6 @@ public class BobSword : MonoBehaviour
         {
             sword.transform.localEulerAngles = new Vector3(sword.transform.localEulerAngles.x, sword.transform.localEulerAngles.y + swingSpeed * (isSwordRight?1f:-1f), sword.transform.localEulerAngles.z);
             float angleY = sword.transform.localEulerAngles.y;
-            Debug.Log(angleY);
             if (angleY > 180f) angleY -= 360f;
             if (isSwordRight)
             {
