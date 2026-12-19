@@ -26,4 +26,9 @@ public class BobPlayerAnimationController : MonoBehaviour
     {
         if (attacking) animator.SetTrigger("Attack");
     }
+
+    public void SetLauncherShot()
+    {
+        if (animator != null) animator.SetTrigger("ShotLauncher");
+    }
 }
