@@ -16,7 +16,7 @@ public class BobPlayerAnimationController : MonoBehaviour
         footsteps.playOnAwake = false;
         footsteps.loop = true;
         footsteps.spatialBlend = 0.5f;
-        footsteps.volume = 0.35f;
+        footsteps.volume = 1f;
         footsteps.clip = Resources.Load<AudioClip>("GameAudio/RunnerFootsteps");
 
         actionAudio = gameObject.AddComponent<AudioSource>();
