@@ -8,6 +8,7 @@ public class BobRocket : MonoBehaviour
     [SerializeField] private GameObject effect;
     [SerializeField] private float changeSizeSpeed = 0.1f;
     [SerializeField] private float changeSize = 0.1f;
+    [SerializeField] private AudioSource explosion;
     private float time = 0f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Update()
@@ -22,6 +23,7 @@ public class BobRocket : MonoBehaviour
     }
     private IEnumerator Explotion()
     {
+        explosion.Play();
         GetComponent<Rigidbody>().isKinematic = true;
         rocket.SetActive(false);
         collision.SetActive(true);
