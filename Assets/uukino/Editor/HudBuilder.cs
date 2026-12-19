@@ -34,9 +34,7 @@ namespace Uukino.EditorTools
                 EditorSceneManager.OpenScene(ScenePath);
             }
 
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            InitResources();
 
             var canvasGo = GameObject.Find("UI");
             if (canvasGo == null || !canvasGo.TryGetComponent(out Canvas canvas))
@@ -242,10 +240,49 @@ namespace Uukino.EditorTools
             Place(hud.weaponText.rectTransform, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(220, 80), new Vector2(0, 0.5f));
         }
 
-        // 下中央: スキル（クールダウンリング + Qキー）
+        const float SkillX = 85f, AttackX = -85f;
+
+        // 下中央: 通常技（左）とスキル（右）のクールタイムリング
         static void BuildSkill(Transform root, HudController hud)
         {
-            var g = Rect("Skill", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 70), new Vector2(130, 130), new Vector2(0.5f, 0));
+            hud.attackCooldownFill = CooldownGauge("Attack", root, AttackX, "／", "L");
+            hud.skillCooldownFill = CooldownGauge("Skill", root, SkillX, "@", "Q");
+        }
+
+        /// <summary>
+        /// 既存の UI プレハブ（Assets/uukino/Prefab/UI.prefab）に通常技ゲージを追加する。
+        /// Skill は手を加えず右へずらし、左に同じ見た目の Attack を置く。
+        /// </summary>
+        [MenuItem("uukino/Add Attack Gauge To UI Prefab")]
+        public static void AddAttackGaugeToPrefab()
+        {
+            const string prefabPath = "Assets/uukino/Prefab/UI.prefab";
+            InitResources();
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var hud = root.GetComponent<HudController>();
+                var old = root.transform.Find("Attack");
+                if (old) Object.DestroyImmediate(old.gameObject);
+
+                var skill = root.transform.Find("Skill") as RectTransform;
+                if (skill) skill.anchoredPosition = new Vector2(SkillX, skill.anchoredPosition.y);
+
+                hud.attackCooldownFill = CooldownGauge("Attack", root.transform, AttackX, "／", "L");
+                if (skill) hud.attackCooldownFill.transform.parent.SetSiblingIndex(skill.GetSiblingIndex());
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                Debug.Log("UI.prefab に通常技ゲージを追加しました");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // クールタイムリング + キー表示。フィル側の Image を返す
+        static Image CooldownGauge(string name, Transform root, float x, string icon, string keyLabel)
+        {
+            var g = Rect(name, root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(x, 70), new Vector2(130, 130), new Vector2(0.5f, 0));
 
             var ringBack = Image("RingBack", g, knobSprite, new Color(0.05f, 0.05f, 0.1f, 0.85f), Vector2.zero, Vector2.zero);
             Stretch(ringBack.rectTransform);
@@ -256,22 +293,29 @@ namespace Uukino.EditorTools
             fill.fillOrigin = (int)UnityEngine.UI.Image.Origin360.Top;
             fill.fillClockwise = true;
             fill.fillAmount = 1f;
-            hud.skillCooldownFill = fill;
 
             var inner = Image("Inner", g, knobSprite, new Color(0.08f, 0.12f, 0.3f), Vector2.zero, Vector2.zero);
             Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104, 104));
-            var swirl = Text("Icon", inner.transform, "@", 72, Cyan, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Stretch(swirl.rectTransform);
-            AddOutline(swirl, new Color(0.7f, 0.9f, 1f, 0.6f), 2f);
+            var iconText = Text("Icon", inner.transform, icon, 72, Cyan, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Stretch(iconText.rectTransform);
+            AddOutline(iconText, new Color(0.7f, 0.9f, 1f, 0.6f), 2f);
 
             var key = Image("Key", g, roundSprite, Color.white, Vector2.zero, Vector2.zero);
             Place(key.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -50), new Vector2(42, 42), new Vector2(0.5f, 0));
-            var keyText = Text("Text", key.transform, "Q", 30, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var keyText = Text("Text", key.transform, keyLabel, 30, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold);
             Stretch(keyText.rectTransform);
             Object.DestroyImmediate(keyText.GetComponent<Outline>());
+            return fill;
         }
 
         // ---------------- ヘルパー ----------------
+
+        static void InitResources()
+        {
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        }
 
         static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 size, Vector2? pivot = null)
         {

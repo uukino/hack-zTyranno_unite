@@ -45,6 +45,11 @@ namespace Uukino.UI
         [Header("武器 / スキル")]
         public Text weaponText;
         public Image skillCooldownFill;
+        public Image attackCooldownFill;
+        [Tooltip("スキルのクールタイム（秒）。StartSkillCooldown() を引数なしで呼ぶとこの秒数になる")]
+        public float skillCooldownTime = 1f;
+        [Tooltip("通常技のクールタイム（秒）。StartAttackCooldown() を引数なしで呼ぶとこの秒数になる")]
+        public float attackCooldownTime = 0.5f;
 
         [Header("デモ用の自動コメント")]
         public bool autoComments = true;
@@ -85,6 +90,16 @@ namespace Uukino.UI
         public int Combo { get; private set; }
         public int Viewers { get; private set; } = 1248730;
 
+        /// <summary>シーン上の HUD。他のスクリプトからは HudController.Instance で参照できる。</summary>
+        public static HudController Instance { get; private set; }
+
+        /// <summary>スキルのクールタイム残り秒数（0 なら使用可能）。</summary>
+        public float SkillCooldownRemaining => skillCooldown;
+        /// <summary>通常技のクールタイム残り秒数（0 なら使用可能）。</summary>
+        public float AttackCooldownRemaining => attackCooldown;
+        public bool IsSkillReady => skillCooldown <= 0f;
+        public bool IsAttackReady => attackCooldown <= 0f;
+
         static readonly Color[] AvatarColors =
         {
             new Color(0.93f, 0.33f, 0.36f), new Color(0.38f, 0.62f, 0.95f), new Color(0.62f, 0.42f, 0.95f),
@@ -95,6 +110,17 @@ namespace Uukino.UI
         float comboTimer;
         float autoCommentTimer;
         float skillCooldown, skillCooldownMax = 1f;
+        float attackCooldown, attackCooldownMax = 1f;
+
+        void Awake()
+        {
+            Instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
 
         void Start()
         {
@@ -124,11 +150,11 @@ namespace Uukino.UI
                 if (comboTimer <= 0f) ResetCombo();
             }
 
-            if (skillCooldownFill)
-            {
-                skillCooldown = Mathf.Max(0f, skillCooldown - Time.deltaTime);
-                skillCooldownFill.fillAmount = 1f - skillCooldown / skillCooldownMax;
-            }
+            // クールタイム: 残り秒数を減らし、ゲージは空 → 満タンで使用可能
+            skillCooldown = Mathf.Max(0f, skillCooldown - Time.deltaTime);
+            attackCooldown = Mathf.Max(0f, attackCooldown - Time.deltaTime);
+            if (skillCooldownFill) skillCooldownFill.fillAmount = 1f - skillCooldown / skillCooldownMax;
+            if (attackCooldownFill) attackCooldownFill.fillAmount = 1f - attackCooldown / attackCooldownMax;
 
             UpdateExcitement();
 
@@ -257,11 +283,24 @@ namespace Uukino.UI
             if (weaponText) weaponText.text = weaponName;
         }
 
-        /// <summary>スキル使用時に呼ぶ。指定秒数のクールダウン表示を始める。</summary>
+        /// <summary>スキル使用時に呼ぶ。skillCooldownTime 秒のクールタイムを始める。</summary>
+        public void StartSkillCooldown() => StartSkillCooldown(skillCooldownTime);
+
+        /// <summary>スキル使用時に呼ぶ。指定秒数のクールタイムを始める。</summary>
         public void StartSkillCooldown(float seconds)
         {
             skillCooldownMax = Mathf.Max(0.01f, seconds);
             skillCooldown = skillCooldownMax;
+        }
+
+        /// <summary>通常技を使ったときに呼ぶ。attackCooldownTime 秒のクールタイムを始める。</summary>
+        public void StartAttackCooldown() => StartAttackCooldown(attackCooldownTime);
+
+        /// <summary>通常技を使ったときに呼ぶ。指定秒数のクールタイムを始める。</summary>
+        public void StartAttackCooldown(float seconds)
+        {
+            attackCooldownMax = Mathf.Max(0.01f, seconds);
+            attackCooldown = attackCooldownMax;
         }
 
         public void AddComment(string message)
