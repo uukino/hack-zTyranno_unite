@@ -1170,6 +1170,10 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 566577812}
+    - target: {fileID: 349095730399245736, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
+      propertyPath: m_PlaneDistance
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 651452737810245774, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
