@@ -3,6 +3,7 @@ using UnityEngine;
 using R3;
 using System.Threading;
 using System;
+using System.Collections.Generic;
 
 public class BobEnemySpawner : MonoBehaviour
 {
@@ -19,7 +20,7 @@ public class BobEnemySpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float skyfallHeight = 12f;
     [SerializeField, Min(0.01f)] private float skyfallDuration = 1.2f;
     [SerializeField, Min(0.1f)] private float landingWarningRadius = 1.2f;
-    private BobMiniBossController activeBoss;
+    private readonly List<BobMiniBossController> activeBosses = new();
     [SerializeField] private Transform parentTransform;
     [SerializeField] private int waveSkip = 0;
     [Header("Endless waves (after the scripted waves)")]
@@ -154,7 +155,12 @@ public class BobEnemySpawner : MonoBehaviour
             await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
 
             // ボス ＋ 取り巻き
-            SummonBoss(1, offset, 0.5f);
+            int bossCount = round + 1;
+            for (int i = 0; i < bossCount; i++)
+            {
+                float angle = offset + 360f * i / bossCount;
+                SummonBoss(1, angle, 0.5f, 0.06f);
+            }
             await UniTask.WaitForSeconds(10f, cancellationToken: cancellationToken);
             SpawnEnemy(Count(5), 0f, 0f, 0.6f);
             await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
@@ -186,9 +192,11 @@ public class BobEnemySpawner : MonoBehaviour
 
     public void SummonBoss(int count = 1, float angle = 0f, float distance = 1f, float spread = 0f)
     {
-        if (!isActiveAndEnabled || lifecycleCancellation == null || lifecycleCancellation.IsCancellationRequested) return;
+        if (lifecycleCancellation == null || lifecycleCancellation.IsCancellationRequested) return;
         if (boss1Prefab == null || target == null) return;
-        if (activeBoss != null) return;
+        if (count <= 0) return;
+
+        activeBosses.RemoveAll(boss => boss == null);
 
         BobCameraController cameraController = FindObjectOfType<BobCameraController>();
         BobPlayerController playerController = target.GetComponent<BobPlayerController>();
@@ -199,21 +207,35 @@ public class BobEnemySpawner : MonoBehaviour
             GameObject bossObject = Instantiate(boss1Prefab, position, GetCenterFacingRotation(position));
             bossObject.AddComponent<BobSkyfallSpawn>().BeginFall(
                 position, skyfallHeight, skyfallDuration, landingWarningRadius);
-            activeBoss = bossObject.GetComponent<BobMiniBossController>();
-            activeBoss.sendScore.Subscribe(score => scoreManager.AddScore(score)).AddTo(this);
-            activeBoss.sendSpecialMeter.Subscribe(specialMeter => scoreManager.AddSpecialMeter(specialMeter)).AddTo(this);
-            if (activeBoss == null) activeBoss = bossObject.AddComponent<BobMiniBossController>();
-            activeBoss.Initialize(target, bossMissilePrefab, bossExplosionPrefab, playerController, cameraController, OnBossDefeated);
+            BobMiniBossController boss = bossObject.GetComponent<BobMiniBossController>();
+            if (boss == null) boss = bossObject.AddComponent<BobMiniBossController>();
+            activeBosses.Add(boss);
+            boss.sendScore.Subscribe(score => scoreManager.AddScore(score)).AddTo(this);
+            boss.sendSpecialMeter.Subscribe(specialMeter => scoreManager.AddSpecialMeter(specialMeter)).AddTo(this);
+            boss.Initialize(target, bossMissilePrefab, bossExplosionPrefab, playerController, cameraController,
+                () => OnBossDefeated(boss));
             if (playerController != null) playerController.SetBossActive(true);
-            if (cameraController != null) cameraController.SetBossTarget(bossObject.transform);
+            if (cameraController != null && activeBosses.Count == 1)
+                cameraController.SetBossTarget(bossObject.transform);
             bossObject.transform.SetParent(parentTransform, true);
         }
     }
 
 
-    private void OnBossDefeated()
+    private void OnBossDefeated(BobMiniBossController defeatedBoss)
     {
-        activeBoss = null;
+        activeBosses.Remove(defeatedBoss);
+        activeBosses.RemoveAll(boss => boss == null);
+
+        if (activeBosses.Count == 0)
+        {
+            target.GetComponent<BobPlayerController>()?.SetBossActive(false);
+            FindObjectOfType<BobCameraController>()?.SetBossTarget(null);
+        }
+        else
+        {
+            FindObjectOfType<BobCameraController>()?.SetBossTarget(activeBosses[0].transform);
+        }
     }
 
     private static Quaternion GetCenterFacingRotation(Vector3 position)

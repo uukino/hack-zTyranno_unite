@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using R3;
 public class BobPlayerManager : MonoBehaviour
@@ -9,9 +10,11 @@ public class BobPlayerManager : MonoBehaviour
     [Header("Hit flash")]
     [SerializeField, ColorUsage(false, true)] private Color hitColor = Color.red;
     [SerializeField, Min(0f)] private float hitFlashDuration = 0.5f;
+    [SerializeField] private int enemyContactDamage = 5;
     public AudioSource hitAudio;
     private HitColorFlash hitFlash;
     private bool isInvincible = false;
+    private bool deathStarted;
     private float invincibleUntilTime;
 
     public Subject<Unit> playerDead = new Subject<Unit>();
@@ -25,7 +28,7 @@ public class BobPlayerManager : MonoBehaviour
         if (collision.gameObject.CompareTag("EnemyBody"))
         {
             if (isInvincible) return;
-            Hit(20);
+            Hit(enemyContactDamage);
         }
     }
 
@@ -52,15 +55,35 @@ public class BobPlayerManager : MonoBehaviour
         hitFlash.Flash(hitColor, hitFlashDuration);
         if (_health.Value <= 0)
         {
-            playerDead.OnNext(Unit.Default);
+            if (deathStarted) return;
+            deathStarted = true;
             int finalScore = scoreManager != null ? scoreManager.Score.Value : 0;
             int finalKO = scoreManager != null ? scoreManager.KO : 0;
             Uukino.GameOver.GameOverResult.Set(finalKO, 0, Time.timeSinceLevelLoad, 0, finalScore);
-            UnityEngine.SceneManagement.SceneManager.LoadScene("GameOverScreen");
+            playerDead.OnNext(Unit.Default);
+            StartCoroutine(LoadGameOverScreen());
         }
         else
         {
             GrantInvincibility(invincibleTime);
         }
+    }
+
+    private IEnumerator LoadGameOverScreen()
+    {
+        // Leave collision callbacks before unloading the gameplay scene. This also avoids
+        // destroying physics objects while WebGL is still dispatching the contact event.
+        yield return null;
+
+        const string sceneName = "GameOverScreen";
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"Game over scene '{sceneName}' is not included in the build settings.");
+            yield break;
+        }
+
+        // Load synchronously after the collision callback has returned. This avoids
+        // dispatching scene destruction from physics and avoids the WebGL async load path.
+        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
     }
 }

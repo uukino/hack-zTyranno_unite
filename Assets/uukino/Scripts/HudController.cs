@@ -150,14 +150,26 @@ namespace Uukino.UI
 
         void Start()
         {
-            playerManager.Health.Subscribe(h => SetHP(h)).AddTo(this);
-            scoreManager.ReceiveScore.Subscribe(s => AddScore(s)).AddTo(this);
-            scoreManager.ReceiveScore.Subscribe(_ => AddKO(0)).AddTo(this);
-            playerController.currentWeapon.Subscribe(weapon => SetWeapon(weapon)).AddTo(this);
-            playerController.useNormalWeapon.Subscribe(cooldown => StartAttackCooldown(cooldown)).AddTo(this);
-            playerController.useSkillWeapon.Subscribe(cooldown => StartSkillCooldown(cooldown)).AddTo(this);
-            playerController.useSpecial.Subscribe(_ => UseSpecial()).AddTo(this);
-            scoreManager.SpecialMeter.Subscribe(value => SetSpecialRatio(value / (float)scoreManager.SpecialMeterMax.Value)).AddTo(this);
+            if (playerManager != null)
+                playerManager.Health.Subscribe(h => SetHP(h)).AddTo(this);
+
+            if (scoreManager != null)
+            {
+                scoreManager.ReceiveScore.Subscribe(s => AddScore(s)).AddTo(this);
+                scoreManager.ReceiveScore.Subscribe(_ => AddKO(0)).AddTo(this);
+                scoreManager.SpecialMeter.Subscribe(value =>
+                    SetSpecialRatio(scoreManager.SpecialMeterMax.Value > 0
+                        ? value / (float)scoreManager.SpecialMeterMax.Value
+                        : 0f)).AddTo(this);
+            }
+
+            if (playerController != null)
+            {
+                playerController.currentWeapon.Subscribe(weapon => SetWeapon(weapon)).AddTo(this);
+                playerController.useNormalWeapon.Subscribe(cooldown => StartAttackCooldown(cooldown)).AddTo(this);
+                playerController.useSkillWeapon.Subscribe(cooldown => StartSkillCooldown(cooldown)).AddTo(this);
+                playerController.useSpecial.Subscribe(_ => UseSpecial()).AddTo(this);
+            }
 
             TimeLeft = timeLimit;
             if (commentTemplate) commentTemplate.SetActive(false);

@@ -3032,13 +3032,13 @@ MonoBehaviour:
   walkSpeed: 1.6
   attackIntervalMin: 2.5
   attackIntervalMax: 4
-  maxHealth: 1000
+  maxHealth: 300
   tackleWindup: 1.5
   tackleSpeed: 13
   tackleDuration: 1.5
   tackleRecovery: 1.2
   groundSlamRange: 6
-  groundSlamImpactDelay: 1.47
+  groundSlamImpactDelay: 2.205
   groundSlamDamageRadius: 5
   groundSlamKnockbackRadius: 8
   groundSlamWeakKnockback: 5
@@ -3050,9 +3050,9 @@ MonoBehaviour:
   missileWarningTime: 1.1
   missileRecovery: 1.4
   missileDamageRadius: 2.5
-  playerTackleDamage: 30
-  playerSlamDamage: 35
-  playerMissileDamage: 25
+  playerTackleDamage: 10
+  playerSlamDamage: 15
+  playerMissileDamage: 7
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.5
   hitAudio: {fileID: 1364850896448879100}
