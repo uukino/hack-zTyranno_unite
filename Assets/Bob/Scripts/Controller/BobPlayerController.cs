@@ -35,6 +35,7 @@ public class BobPlayerController : MonoBehaviour
     public ReactiveProperty<string> currentWeapon = new ReactiveProperty<string>();
     public Subject<float> useNormalWeapon = new Subject<float>();
     public Subject<float> useSkillWeapon = new Subject<float>();
+    public Subject<Unit> useSpecial = new Subject<Unit>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -147,6 +148,7 @@ public class BobPlayerController : MonoBehaviour
         }
 
         if (specialAttack != null) specialAttack.ActivateSpecialAttack();
+        useSpecial.OnNext(Unit.Default);
         currentWeapon.Value = "エクスカリバー";
         float duration = Mathf.Max(0.01f, specialAttackDuration);
         specialAttackRemaining = duration;

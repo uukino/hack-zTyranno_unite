@@ -156,6 +156,8 @@ namespace Uukino.UI
             playerController.currentWeapon.Subscribe(weapon => SetWeapon(weapon)).AddTo(this);
             playerController.useNormalWeapon.Subscribe(cooldown => StartAttackCooldown(cooldown)).AddTo(this);
             playerController.useSkillWeapon.Subscribe(cooldown => StartSkillCooldown(cooldown)).AddTo(this);
+            playerController.useSpecial.Subscribe(_ => UseSpecial()).AddTo(this);
+            scoreManager.SpecialMeter.Subscribe(value => SetSpecialRatio(value / (float)scoreManager.SpecialMeterMax.Value)).AddTo(this);
 
             TimeLeft = timeLimit;
             if (commentTemplate) commentTemplate.SetActive(false);

@@ -910,7 +910,7 @@ MonoBehaviour:
   swordAttackCooldown: 0.5
   isRocketLauncher: 1
   rocketLauncher: {fileID: 1161592999}
-  rocketLauncherCooldown: 1
+  rocketLauncherCooldown: 5
   rocketLauncherMoveCooldown: 0.5
   maxAttackRotation: 30
   maxAttackRangeAuto: 5
@@ -993,6 +993,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BobPlayerManager
   _health:
     value: 100
+  scoreManager: {fileID: 813795973}
   invincibleTime: 1
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.5
@@ -1147,7 +1148,7 @@ Transform:
   m_GameObject: {fileID: 1211173213}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.2, z: 14.13}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1467,9 +1468,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1161593001}
     - target: {fileID: 3241098633150482586, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
+      propertyPath: liveViewerText
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 3241098633150482586, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
       propertyPath: playerController
       value: 
       objectReference: {fileID: 1161592997}
+    - target: {fileID: 3241098633150482586, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
+      propertyPath: autoChargeSpecial
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3328519634787032800, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
