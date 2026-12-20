@@ -211,6 +211,8 @@ namespace Uukino.GameOver
                 child.gameObject.SetActive(child == keep);
             hud.autoComments = false;
             hud.timerRunning = false;
+            hud.autoChargeSpecial = false;
+            hud.specialReadyRoot = null; // 「Special OK！」を出さない
             hud.baseViewerGain = 0f;
             hud.maxViewerGain = 0f;
             // 砂嵐より手前に出す
