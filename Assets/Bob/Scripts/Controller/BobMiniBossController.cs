@@ -52,6 +52,7 @@ public class BobMiniBossController : MonoBehaviour
     [ColorUsage(false, true)] public Color hitColor = Color.red;
     [SerializeField, Min(0f)] private float hitFlashDuration = 0.5f;
     private HitColorFlash hitFlash;
+    public AudioSource hitAudio;
 
     public void Initialize(Transform playerTarget, GameObject missile, GameObject explosion,
         BobPlayerController controller, BobCameraController camera, Action onDefeated)
@@ -313,6 +314,7 @@ public class BobMiniBossController : MonoBehaviour
         health -= amount;
         EnemyHitSparks.SpawnAt(transform, 2.2f);
         HitEffect();
+        hitAudio.Play();
         if (health > 0) return;
 
         isDead = true;

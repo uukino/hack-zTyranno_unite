@@ -30,6 +30,7 @@ public class BobEnemyController : MonoBehaviour
     [ColorUsage(false, true)] public Color hitColor = Color.red;
     [SerializeField, Min(0f)] private float hitFlashDuration = 0.5f;
     private HitColorFlash hitFlash;
+    public AudioSource hitAudio;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -103,6 +104,7 @@ public class BobEnemyController : MonoBehaviour
         _health.Value -= damage;
         EnemyHitSparks.SpawnAt(transform);
         HitEffect();
+        hitAudio.Play();
 
         if (_health.Value <= 0)
         {
