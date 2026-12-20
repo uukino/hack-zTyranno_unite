@@ -24,6 +24,8 @@ namespace Uukino.GameOver
         public Light sunLight;
         public Transform runner;
         public Animator runnerAnimator;
+        [Header("ステージ")]
+        public GameObject arena;
         [Tooltip("倒れた瞬間に出す土煙（任意）")]
         public GameObject impactVfxPrefab;
 
@@ -173,6 +175,7 @@ namespace Uukino.GameOver
             yield return Collapse();
 
             // 2. 砂嵐
+            arena.SetActive(false);
             stage = Stage.Static;
             ShowStatic(true);
             for (float t = 0f; t < staticDuration && !(skipRequested && t > 0.25f); t += Time.deltaTime)

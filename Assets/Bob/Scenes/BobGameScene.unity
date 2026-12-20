@@ -415,8 +415,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BobCameraController
   target: {fileID: 1161592993}
   offset: {x: 0, y: 6.15, z: -6.33}
-  bossThirdPersonDistance: 7.5
-  bossThirdPersonHeight: 4.8
+  bossThirdPersonDistance: 15
+  bossThirdPersonHeight: 3.48
   bossThirdPersonSideOffset: 3
   bossCameraFollowSharpness: 5
 --- !u!1001 &657140689
@@ -933,8 +933,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BobSword
   collision: {fileID: 736639045}
   effect: {fileID: 1643103824}
-  attackRate: 0.2
-  hitStopDuration: 0.1
+  attackRate: 0.16
+  hitStopDuration: 0.2
   player: {fileID: 0}
 --- !u!114 &1161592999
 MonoBehaviour:
@@ -997,6 +997,7 @@ MonoBehaviour:
   invincibleTime: 1
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.5
+  enemyContactDamage: 5
   hitAudio: {fileID: 1161593004}
 --- !u!114 &1161593002
 MonoBehaviour:
@@ -1377,6 +1378,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2191598857870479177, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
       propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204249723349684913, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2384946275043881117, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
@@ -1791,6 +1796,10 @@ PrefabInstance:
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 5ea33662c10c6eb40a465535d499e570, type: 3}
+    - target: {fileID: 8290894754577233352, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -68.6
+      objectReference: {fileID: 0}
     - target: {fileID: 8469916813788684691, guid: 7888500c339ed8045b5ca2356a7fdcf5, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
@@ -1883,6 +1892,8 @@ MonoBehaviour:
   landingWarningRadius: 1.2
   parentTransform: {fileID: 2116760034}
   waveSkip: 0
+  endlessCountGrowth: 0.25
+  endlessMaxCountScale: 99
 --- !u!4 &1518817227
 Transform:
   m_ObjectHideFlags: 0
