@@ -240,13 +240,62 @@ namespace Uukino.EditorTools
             Place(hud.weaponText.rectTransform, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(220, 80), new Vector2(0, 0.5f));
         }
 
-        const float SkillX = 85f, AttackX = -85f;
+        const float SkillX = 85f, AttackX = -85f, SpecialX = -255f;
+        static readonly Color Purple = new Color(0.85f, 0.3f, 1f);
 
         // 下中央: 通常技（左）とスキル（右）のクールタイムリング
         static void BuildSkill(Transform root, HudController hud)
         {
             hud.attackCooldownFill = CooldownGauge("Attack", root, AttackX, "／", "L");
             hud.skillCooldownFill = CooldownGauge("Skill", root, SkillX, "@", "Q");
+            BuildSpecial(root, hud);
+        }
+
+        // 通常技の左: スペシャルゲージ ＋ 武器表示の上の「Special OK！」
+        static void BuildSpecial(Transform root, HudController hud)
+        {
+            hud.specialFill = CooldownGauge("Special", root, SpecialX, "★", "SP", Purple);
+            hud.specialFill.fillAmount = 0f;
+
+            var ok = Rect("SpecialOK", root, new Vector2(0, 0), new Vector2(0, 0), new Vector2(230, 225), new Vector2(380, 80), new Vector2(0.5f, 0.5f));
+            var bg = Image("Back", ok, roundSprite, new Color(0.35f, 0.05f, 0.45f, 0.85f), Vector2.zero, Vector2.zero);
+            Stretch(bg.rectTransform);
+            var outline = bg.gameObject.AddComponent<Outline>();
+            outline.effectColor = Orange;
+            outline.effectDistance = new Vector2(3, -3);
+            var label = Text("Label", ok, "Special OK！", 52, Yellow, TextAnchor.MiddleCenter, FontStyle.BoldAndItalic);
+            Stretch(label.rectTransform);
+            AddOutline(label, new Color(0.6f, 0.1f, 0f, 1f), 3f);
+            hud.specialReadyRoot = ok.gameObject;
+        }
+
+        /// <summary>
+        /// 既存の UI プレハブにスペシャルゲージと「Special OK！」を追加する（あれば作り直す）。
+        /// </summary>
+        [MenuItem("uukino/Add Special Gauge To UI Prefab")]
+        public static void AddSpecialGaugeToPrefab()
+        {
+            const string prefabPath = "Assets/uukino/Prefab/UI.prefab";
+            InitResources();
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var hud = root.GetComponent<HudController>();
+                foreach (var n in new[] { "Special", "SpecialOK" })
+                {
+                    var old = root.transform.Find(n);
+                    if (old) Object.DestroyImmediate(old.gameObject);
+                }
+                BuildSpecial(root.transform, hud);
+                var attack = root.transform.Find("Attack");
+                if (attack) hud.specialFill.transform.parent.SetSiblingIndex(attack.GetSiblingIndex());
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                Debug.Log("UI.prefab にスペシャルゲージを追加しました");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         /// <summary>
@@ -280,13 +329,13 @@ namespace Uukino.EditorTools
         }
 
         // クールタイムリング + キー表示。フィル側の Image を返す
-        static Image CooldownGauge(string name, Transform root, float x, string icon, string keyLabel)
+        static Image CooldownGauge(string name, Transform root, float x, string icon, string keyLabel, Color? fillColor = null)
         {
             var g = Rect(name, root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(x, 70), new Vector2(130, 130), new Vector2(0.5f, 0));
 
             var ringBack = Image("RingBack", g, knobSprite, new Color(0.05f, 0.05f, 0.1f, 0.85f), Vector2.zero, Vector2.zero);
             Stretch(ringBack.rectTransform);
-            var fill = Image("Cooldown", g, knobSprite, Yellow, Vector2.zero, Vector2.zero);
+            var fill = Image("Cooldown", g, knobSprite, fillColor ?? Yellow, Vector2.zero, Vector2.zero);
             Stretch(fill.rectTransform);
             fill.type = UnityEngine.UI.Image.Type.Filled;
             fill.fillMethod = UnityEngine.UI.Image.FillMethod.Radial360;
@@ -302,7 +351,7 @@ namespace Uukino.EditorTools
 
             var key = Image("Key", g, roundSprite, Color.white, Vector2.zero, Vector2.zero);
             Place(key.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -50), new Vector2(42, 42), new Vector2(0.5f, 0));
-            var keyText = Text("Text", key.transform, keyLabel, 30, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var keyText = Text("Text", key.transform, keyLabel, keyLabel.Length > 1 ? 22 : 30, Color.black, TextAnchor.MiddleCenter, FontStyle.Bold);
             Stretch(keyText.rectTransform);
             Object.DestroyImmediate(keyText.GetComponent<Outline>());
             return fill;

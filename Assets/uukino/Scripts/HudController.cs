@@ -56,6 +56,17 @@ namespace Uukino.UI
         [Tooltip("通常技のクールタイム（秒）。StartAttackCooldown() を引数なしで呼ぶとこの秒数になる")]
         public float attackCooldownTime = 0.5f;
 
+        [Header("スペシャル技")]
+        public Image specialFill;
+        [Tooltip("ゲージが溜まったときに武器表示の上に出す「Special OK！」")]
+        public GameObject specialReadyRoot;
+        [Tooltip("スペシャルゲージが空から満タンになるまでの秒数")]
+        public float specialChargeTime = 20f;
+        [Tooltip("ON なら時間経過で自動的に溜まる。OFF なら AddSpecialCharge / SetSpecialRatio で溜める")]
+        public bool autoChargeSpecial = true;
+        public Color specialChargingColor = new Color(0.85f, 0.3f, 1f);
+        public Color specialReadyColor = new Color(1f, 0.45f, 0.1f);
+
         [Header("デモ用の自動コメント")]
         public bool autoComments = true;
         public float autoCommentInterval = 2.5f;
@@ -105,6 +116,14 @@ namespace Uukino.UI
         public bool IsSkillReady => skillCooldown <= 0f;
         public bool IsAttackReady => attackCooldown <= 0f;
 
+        /// <summary>スペシャルゲージが満タンになるまでの残り秒数（0 なら使用可能）。</summary>
+        public float SpecialChargeRemaining => Mathf.Max(0f, specialChargeTime - specialCharge);
+        /// <summary>スペシャルゲージに溜まっている秒数（0〜specialChargeTime）。</summary>
+        public float SpecialChargeElapsed => specialCharge;
+        /// <summary>スペシャルゲージの割合（0〜1）。</summary>
+        public float SpecialRatio => specialChargeTime > 0f ? Mathf.Clamp01(specialCharge / specialChargeTime) : 1f;
+        public bool IsSpecialReady => SpecialRatio >= 1f;
+
         static readonly Color[] AvatarColors =
         {
             new Color(0.93f, 0.33f, 0.36f), new Color(0.38f, 0.62f, 0.95f), new Color(0.62f, 0.42f, 0.95f),
@@ -116,6 +135,8 @@ namespace Uukino.UI
         float autoCommentTimer;
         float skillCooldown, skillCooldownMax = 1f;
         float attackCooldown, attackCooldownMax = 1f;
+        float specialCharge;
+        bool specialWasReady;
 
         void Awake()
         {
@@ -145,6 +166,8 @@ namespace Uukino.UI
             SetStock(0.72f);
             Combo = 0;
             if (comboRoot) comboRoot.SetActive(false);
+            if (specialReadyRoot) specialReadyRoot.SetActive(false);
+            specialWasReady = false;
             RefreshTexts();
         }
 
@@ -167,6 +190,7 @@ namespace Uukino.UI
             attackCooldown = Mathf.Max(0f, attackCooldown - Time.deltaTime);
             if (skillCooldownFill) skillCooldownFill.fillAmount = 1f - skillCooldown / skillCooldownMax;
             if (attackCooldownFill) attackCooldownFill.fillAmount = 1f - attackCooldown / attackCooldownMax;
+            UpdateSpecial();
 
             UpdateExcitement();
 
@@ -315,6 +339,33 @@ namespace Uukino.UI
             attackCooldown = attackCooldownMax;
         }
 
+        /// <summary>スペシャル技を使うときに呼ぶ。溜まっていればゲージを空にして true を返す。</summary>
+        public bool UseSpecial()
+        {
+            if (!IsSpecialReady) return false;
+            specialCharge = 0f;
+            return true;
+        }
+
+        /// <summary>ゲージを空にして、指定秒数で満タンになるように溜め直す。</summary>
+        public void StartSpecialCharge(float seconds)
+        {
+            specialChargeTime = Mathf.Max(0.01f, seconds);
+            specialCharge = 0f;
+        }
+
+        /// <summary>ゲージを指定秒数ぶん進める（撃破ボーナスなど）。マイナスで減らす。</summary>
+        public void AddSpecialCharge(float seconds)
+        {
+            specialCharge = Mathf.Clamp(specialCharge + seconds, 0f, specialChargeTime);
+        }
+
+        /// <summary>ゲージを割合（0〜1）で直接設定する。メーター値で管理する場合は SetSpecialRatio(value / (float)max)。</summary>
+        public void SetSpecialRatio(float ratio)
+        {
+            specialCharge = Mathf.Clamp01(ratio) * specialChargeTime;
+        }
+
         public void AddComment(string message)
         {
             if (!commentList || !commentTemplate) return;
@@ -330,6 +381,38 @@ namespace Uukino.UI
         }
 
         // ---------- 内部 ----------
+
+        void UpdateSpecial()
+        {
+            if (autoChargeSpecial && specialCharge < specialChargeTime)
+                specialCharge = Mathf.Min(specialChargeTime, specialCharge + Time.deltaTime);
+
+            bool ready = IsSpecialReady;
+            if (specialFill)
+            {
+                specialFill.fillAmount = SpecialRatio;
+                specialFill.color = ready
+                    ? Color.Lerp(specialReadyColor, Color.white, 0.35f * (0.5f + 0.5f * Mathf.Sin(Time.time * 10f)))
+                    : specialChargingColor;
+            }
+
+            if (specialReadyRoot)
+            {
+                if (ready != specialWasReady) specialReadyRoot.SetActive(ready);
+                if (ready)
+                {
+                    // 出た瞬間に大きく → 縮んで、その後ゆっくり鼓動
+                    specialReadyTimer += Time.deltaTime;
+                    float pop = 1f + 0.6f * Mathf.Exp(-specialReadyTimer * 9f);
+                    float beat = 1f + 0.06f * Mathf.Sin(Time.time * 6f);
+                    specialReadyRoot.transform.localScale = Vector3.one * (pop * beat);
+                }
+                else specialReadyTimer = 0f;
+            }
+            specialWasReady = ready;
+        }
+
+        float specialReadyTimer;
 
         void RefreshTexts()
         {
