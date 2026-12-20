@@ -27,11 +27,16 @@ public class BobEnemyController : MonoBehaviour
     private Vector3 pendingDeathKnockbackOrigin;
     public Subject<int> sendScore = new Subject<int>();
     public Subject<int> sendSpecialMeter = new Subject<int>();
+    [ColorUsage(false, true)] public Color hitColor = Color.red;
+    [SerializeField, Min(0f)] private float hitFlashDuration = 0.5f;
+    private HitColorFlash hitFlash;
+    public AudioSource hitAudio;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         skyfallSpawn = GetComponent<BobSkyfallSpawn>();
         if (animator != null) originalAnimatorSpeed = animator.speed;
+
     }
 
     void Update()
@@ -98,6 +103,9 @@ public class BobEnemyController : MonoBehaviour
     {
         _health.Value -= damage;
         EnemyHitSparks.SpawnAt(transform);
+        HitEffect();
+        hitAudio.Play();
+
         if (_health.Value <= 0)
         {
             isDead = true;
@@ -125,5 +133,12 @@ public class BobEnemyController : MonoBehaviour
             await UniTask.Delay(TimeSpan.FromSeconds(invincibleTime));
             isInvincible = false;
         }
+    }
+
+    public void HitEffect()
+    {
+        if (hitFlash == null)
+            hitFlash = GetComponent<HitColorFlash>() ?? gameObject.AddComponent<HitColorFlash>();
+        hitFlash.Flash(hitColor, hitFlashDuration);
     }
 }
