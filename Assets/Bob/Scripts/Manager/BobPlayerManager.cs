@@ -3,6 +3,7 @@ using R3;
 public class BobPlayerManager : MonoBehaviour
 {
     [SerializeField] private SerializableReactiveProperty<int> _health = new SerializableReactiveProperty<int>(100);
+    [SerializeField] private BobScoreManager scoreManager;
     public ReactiveProperty<int> Health => _health;
     [SerializeField] private float invincibleTime = 1.0f;
     [Header("Hit flash")]
@@ -52,7 +53,10 @@ public class BobPlayerManager : MonoBehaviour
         if (_health.Value <= 0)
         {
             playerDead.OnNext(Unit.Default);
-            UnityEngine.SceneManagement.SceneManager.LoadScene("BobGameoverScene");
+            int finalScore = scoreManager != null ? scoreManager.Score.Value : 0;
+            int finalKO = scoreManager != null ? scoreManager.KO : 0;
+            Uukino.GameOver.GameOverResult.Set(finalKO, 0, Time.timeSinceLevelLoad, 0, finalScore);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("GameOverScreen");
         }
         else
         {
