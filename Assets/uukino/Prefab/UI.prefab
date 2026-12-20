@@ -2213,7 +2213,7 @@ Canvas:
   m_GameObject: {fileID: 3180705003259444103}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
+  m_RenderMode: 1
   m_Camera: {fileID: 0}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
@@ -2221,7 +2221,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
@@ -2280,6 +2280,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d70de7ad7e78cc409bbec33c4f074ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Uukino.UI.HudController
+  playerManager: {fileID: 0}
+  scoreManager: {fileID: 0}
+  playerController: {fileID: 0}
   hpFill: {fileID: 4243052573576148366}
   hpText: {fileID: 4372382555799330600}
   maxHP: 100
