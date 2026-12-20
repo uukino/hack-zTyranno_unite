@@ -22,6 +22,11 @@ public class BobEnemySpawner : MonoBehaviour
     private BobMiniBossController activeBoss;
     [SerializeField] private Transform parentTransform;
     [SerializeField] private int waveSkip = 0;
+    [Header("Endless waves (after the scripted waves)")]
+    [Tooltip("1周ごとに敵の数を何割増やすか")]
+    [SerializeField, Min(0f)] private float endlessCountGrowth = 0.25f;
+    [Tooltip("敵の数の倍率の上限")]
+    [SerializeField, Min(1f)] private float endlessMaxCountScale = 4f;
     private CancellationTokenSource lifecycleCancellation;
 
     private void OnEnable()
@@ -111,10 +116,48 @@ public class BobEnemySpawner : MonoBehaviour
                 SpawnEnemy(5, 0f, 0f, 0.6f);
             }
             await UniTask.WaitUntil(() => parentTransform.childCount <= 0, cancellationToken: cancellationToken);
+
+            // 用意したウェーブを出し切ったら、周回ごとに敵を増やしながらエンドレスで出し続ける
+            await RunEndlessWaves(cancellationToken);
         }
         catch (OperationCanceledException)
         {
             // Play mode stop or component disable cancels all pending wave waits.
+        }
+    }
+
+    private async UniTask RunEndlessWaves(CancellationToken cancellationToken)
+    {
+        for (int round = 1; ; round++)
+        {
+            float scale = Mathf.Min(endlessMaxCountScale, 1f + endlessCountGrowth * round);
+            int Count(int baseCount) => Mathf.Max(1, Mathf.RoundToInt(baseCount * scale));
+            float offset = UnityEngine.Random.Range(0f, 360f);
+
+            // 4方向から
+            for (int a = 0; a < 360; a += 90)
+                SpawnEnemy(Count(4), offset + a, 0.7f, 0.1f);
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+
+            // 左右から時間差で
+            SpawnEnemy(Count(8), offset - 90f, 0.6f, 0.15f);
+            await UniTask.WaitForSeconds(1.5f, cancellationToken: cancellationToken);
+            SpawnEnemy(Count(8), offset + 90f, 0.6f, 0.15f);
+            await UniTask.WaitUntil(() => parentTransform.childCount <= 5, cancellationToken: cancellationToken);
+            SpawnEnemy(Count(10), offset + 180f, 0.6f, 0.1f);
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+
+            // 周囲を囲む
+            int perPoint = Mathf.Max(1, Mathf.RoundToInt(scale));
+            for (int a = 0; a < 360; a += 20)
+                SpawnEnemy(perPoint, offset + a, 0.7f, 0.03f);
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
+
+            // ボス ＋ 取り巻き
+            SummonBoss(1, offset, 0.5f);
+            await UniTask.WaitForSeconds(10f, cancellationToken: cancellationToken);
+            SpawnEnemy(Count(5), 0f, 0f, 0.6f);
+            await UniTask.WaitUntil(() => parentTransform.childCount == 0, cancellationToken: cancellationToken);
         }
     }
 
